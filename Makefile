@@ -76,6 +76,8 @@ test: test-update-core test-update-win test-update-signature
 	./build/nuphy_protocol_test.exe
 	$(CXX) $(CXXFLAGS) tests/maono_driver_test.cpp src/drivers/maono.cpp -o build/maono_driver_test.exe
 	./build/maono_driver_test.exe
+	$(CXX) $(CXXFLAGS) tests/nemu_link_driver_test.cpp src/drivers/nemu_link.cpp -o build/nemu_link_driver_test.exe
+	./build/nemu_link_driver_test.exe
 	$(CXX) $(CXXFLAGS) tests/playstation_driver_test.cpp src/drivers/playstation.cpp -o build/playstation_driver_test.exe
 	./build/playstation_driver_test.exe
 	$(CXX) $(CXXFLAGS) tests/hub_5565_headsets_test.cpp src/drivers/hub_5565_headsets.cpp -o build/hub_5565_headsets_test.exe
