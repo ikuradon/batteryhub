@@ -9,7 +9,7 @@ namespace {
 
 int failures = 0;
 int opens = 0;
-int gets = 0;
+int featureGets = 0;
 bool openOk = true;
 bool getOk = true;
 std::vector<std::vector<BYTE>> replies;
@@ -41,7 +41,7 @@ std::vector<BYTE> Battery() {
 }
 
 PollContext Context() {
-    opens = gets = 0;
+    opens = featureGets = 0;
     openOk = getOk = true;
     replies = {Battery()};
     HidColl c;
@@ -68,7 +68,7 @@ void CheckStatus(const DeviceStatus& s, const wchar_t* key, const wchar_t* name,
 void CheckIgnored(PollContext& ctx, int expectedOpens, int expectedGets) {
     PollNemuLink(ctx);
     CHECK(ctx.out.empty() && ctx.claimed.empty());
-    CHECK(opens == expectedOpens && gets == expectedGets);
+    CHECK(opens == expectedOpens && featureGets == expectedGets);
 }
 
 }  // namespace
@@ -77,7 +77,7 @@ bool HidDev::OpenFeatureOnly(const HidColl&) { ++opens; return openOk; }
 void HidDev::Close() {}
 bool HidDev::GetFeature(BYTE reportId, std::vector<BYTE>& out) {
     CHECK(reportId == 0x7E);
-    const auto index = static_cast<size_t>(gets++);
+    const auto index = static_cast<size_t>(featureGets++);
     if (!getOk || index >= replies.size()) return false;
     out = replies[index];
     return true;
@@ -90,7 +90,7 @@ int main() {
     auto ctx = Context();
     PollNemuLink(ctx);
     CHECK(ctx.IsClaimed(0x1D50, 0x615E));
-    CHECK(opens == 1 && gets == 1 && ctx.out.size() == 2);
+    CHECK(opens == 1 && featureGets == 1 && ctx.out.size() == 2);
     if (ctx.out.size() == 2) {
         CheckStatus(ctx.out[0], L"nemu-link:left", L"nemu-link Dongle Left", 80);
         CheckStatus(ctx.out[1], L"nemu-link:right", L"nemu-link Dongle Right", 55);
@@ -166,7 +166,7 @@ int main() {
     ctx = Context();
     ctx.Claim(0x1D50, 0x615E);
     PollNemuLink(ctx);
-    CHECK(ctx.out.empty() && opens == 0 && gets == 0);
+    CHECK(ctx.out.empty() && opens == 0 && featureGets == 0);
 
     ctx = Context();
     openOk = false;
@@ -182,7 +182,7 @@ int main() {
     replies[0][24] = 1;
     replies.push_back(Battery());
     PollNemuLink(ctx);
-    CHECK(opens == 2 && gets == 2 && ctx.out.size() == 4);
+    CHECK(opens == 2 && featureGets == 2 && ctx.out.size() == 4);
     if (ctx.out.size() == 4) {
         CheckStatus(ctx.out[1], L"nemu-link:right", L"nemu-link Dongle Right", -1);
         CheckStatus(ctx.out[2], L"nemu-link:left#2", L"nemu-link Dongle Left", 80);
